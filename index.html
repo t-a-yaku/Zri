@@ -1,0 +1,703 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { max-width: 680px; margin: 0 auto; padding: 1rem; font-family: var(--font-sans, system-ui, sans-serif); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+.tab-btn {
+  padding: 8px 14px; font-size: 14px; cursor: pointer;
+  border: 0.5px solid var(--color-border-secondary, #ccc);
+  border-radius: var(--border-radius-md, 8px);
+  background: var(--color-background-primary, #fff);
+  color: var(--color-text-secondary, #555);
+}
+.tab-btn.active {
+  background: var(--color-background-secondary, #f0f0f0);
+  color: var(--color-text-primary, #111);
+  font-weight: 500;
+  border-color: var(--color-border-primary, #aaa);
+}
+.panel { display: none; }
+.panel.active { display: block; }
+h2 { font-size: 18px; font-weight: 500; margin-bottom: 1rem; color: var(--color-text-primary); }
+h3 { font-size: 16px; font-weight: 500; margin: 1.25rem 0 0.5rem; color: var(--color-text-primary); }
+p { font-size: 16px; line-height: 1.7; color: var(--color-text-primary); margin-bottom: 0.75rem; }
+ul { padding-left: 1.25rem; margin-bottom: 0.75rem; }
+li { font-size: 15px; line-height: 1.7; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+.card {
+  background: var(--color-background-primary, #fff);
+  border: 0.5px solid var(--color-border-tertiary, #e0e0e0);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.card-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.label { font-size: 14px; color: var(--color-text-secondary); }
+.val { font-size: 15px; color: var(--color-text-primary); text-align: right; }
+.price-big { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: var(--border-radius-md, 8px); margin-bottom: 6px; }
+.badge-free { background: #eaf3de; color: #3b6d11; }
+.badge-tip { background: #faeeda; color: #854f0b; }
+.sep { border: none; border-top: 0.5px solid var(--color-border-tertiary, #e0e0e0); margin: 1rem 0; }
+.tel { font-size: 15px; color: var(--color-text-secondary); }
+.addr { font-size: 14px; color: var(--color-text-secondary); margin-top: 2px; }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--color-background-secondary, #f0f0f0);
+  font-size: 13px; font-weight: 500; color: var(--color-text-primary);
+  flex-shrink: 0; margin-right: 10px; margin-top: 2px;
+}
+.step { display: flex; align-items: flex-start; margin-bottom: 0.75rem; }
+.step p { margin: 0; font-size: 15px; line-height: 1.6; }
+.info-box {
+  background: var(--color-background-secondary, #f5f5f5);
+  border-radius: var(--border-radius-md, 8px);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 15px; line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+/* Вопросы */
+.q-section { margin-bottom: 1.5rem; }
+.q-section-title {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
+  color: var(--color-text-secondary); text-transform: uppercase;
+  margin-bottom: 0.5rem; padding-bottom: 6px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.q-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+  cursor: pointer;
+}
+.q-item:last-child { border-bottom: none; }
+.q-check {
+  width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+  border: 1.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.q-check.done { background: var(--color-background-secondary); border-color: var(--color-border-primary); }
+.q-check.done::after { content: '✓'; font-size: 13px; color: var(--color-text-secondary); }
+.q-text { font-size: 15px; line-height: 1.55; color: var(--color-text-primary); }
+.q-item.done .q-text { color: var(--color-text-secondary); }
+.q-note { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; line-height: 1.5; }
+.q-counter { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+.reset-btn {
+  font-size: 13px; color: var(--color-text-secondary);
+  background: none; border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md); padding: 4px 10px;
+  cursor: pointer; margin-bottom: 1.25rem;
+}
+
+/* Выбор клиники */
+.wizard-step { margin-bottom: 1.5rem; }
+.wizard-q { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.75rem; }
+.opt-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-btn {
+  padding: 10px 16px; font-size: 15px; cursor: pointer;
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md, 8px);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  text-align: left; line-height: 1.4;
+}
+.opt-btn.selected {
+  background: var(--color-background-secondary);
+  border-color: var(--color-border-primary);
+  font-weight: 500;
+}
+.result-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 1.25rem;
+  margin-top: 1.25rem;
+}
+.result-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-secondary); margin-bottom: 6px; }
+.result-title { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+.result-why { font-size: 15px; line-height: 1.6; color: var(--color-text-primary); margin-bottom: 10px; }
+.result-also { font-size: 14px; color: var(--color-text-secondary); line-height: 1.5; }
+.restart-btn {
+  margin-top: 1rem; font-size: 14px; color: var(--color-text-secondary);
+  background: none; border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md); padding: 6px 12px; cursor: pointer;
+}
+
+/* Подготовка */
+.prep-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+  cursor: pointer;
+}
+.prep-item:last-child { border-bottom: none; }
+.prep-check {
+  width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+  border: 1.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.prep-check.done { background: var(--color-background-secondary); border-color: var(--color-border-primary); }
+.prep-check.done::after { content: '✓'; font-size: 13px; color: var(--color-text-secondary); }
+.prep-text { font-size: 15px; line-height: 1.55; color: var(--color-text-primary); }
+.prep-item.done .prep-text { color: var(--color-text-secondary); }
+.prep-note { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; line-height: 1.5; }
+.prep-section { margin-bottom: 1.5rem; }
+.prep-section-title {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
+  color: var(--color-text-secondary); text-transform: uppercase;
+  margin-bottom: 0.5rem; padding-bottom: 6px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.prep-counter { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+</style>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="show('choose',this)">Выбор клиники</button>
+    <button class="tab-btn" onclick="show('prep',this)">Подготовка</button>
+    <button class="tab-btn" onclick="show('methods',this)">Методы</button>
+    <button class="tab-btn" onclick="show('private',this)">Все клиники</button>
+    <button class="tab-btn" onclick="show('free',this)">Бесплатно</button>
+    <button class="tab-btn" onclick="show('cost',this)">Цены</button>
+    <button class="tab-btn" onclick="show('rehab',this)">Восстановление</button>
+    <button class="tab-btn" onclick="show('questions',this)">Вопросы врачу</button>
+  </div>
+
+  <!-- ВЫБОР КЛИНИКИ -->
+  <div id="choose" class="panel active">
+    <h2>Помощник в выборе клиники</h2>
+    <p style="font-size:15px;color:var(--color-text-secondary);margin-bottom:1.25rem;">Ответьте на три вопроса — получите конкретную рекомендацию.</p>
+
+    <div class="wizard-step" id="w1">
+      <div class="wizard-q">1. Какой бюджет на одну операцию?</div>
+      <div class="opt-grid">
+        <button class="opt-btn" onclick="pick('budget','free',this)">Бесплатно по направлению НСЗУ</button>
+        <button class="opt-btn" onclick="pick('budget','low',this)">до 20 000 грн</button>
+        <button class="opt-btn" onclick="pick('budget','mid',this)">20 000 – 50 000 грн</button>
+        <button class="opt-btn" onclick="pick('budget','high',this)">50 000 грн и выше</button>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="w2" style="display:none;">
+      <div class="wizard-q">2. Важно ли после операции читать без очков?</div>
+      <div class="opt-grid">
+        <button class="opt-btn" onclick="pick('glasses','yes',this)">Да, хочу обходиться без очков</button>
+        <button class="opt-btn" onclick="pick('glasses','no',this)">Нет, очки не помеха</button>
+        <button class="opt-btn" onclick="pick('glasses','dk',this)">Не знаю, хочу посоветоваться</button>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="w3" style="display:none;">
+      <div class="wizard-q">3. Какой берег удобнее?</div>
+      <div class="opt-grid">
+        <button class="opt-btn" onclick="pick('side','right',this)">Правый берег / центр</button>
+        <button class="opt-btn" onclick="pick('side','left',this)">Левый берег / Троещина / Позняки</button>
+        <button class="opt-btn" onclick="pick('side','any',this)">Готова ехать в любую сторону</button>
+      </div>
+    </div>
+
+    <div id="result" style="display:none;"></div>
+  </div>
+
+  <!-- ПОДГОТОВКА -->
+  <div id="prep" class="panel">
+    <h2>Подготовка к операции</h2>
+    <p style="font-size:15px;color:var(--color-text-secondary);margin-bottom:0.5rem;">Отмечайте пункты по мере выполнения.</p>
+    <div id="prep-counter" class="prep-counter"></div>
+    <button class="reset-btn" onclick="resetPrep()">Сбросить отметки</button>
+
+    <div class="prep-section">
+      <div class="prep-section-title">Шаг 1 — Записаться и обследоваться</div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Позвонить в выбранную клинику и записаться на консультацию офтальмолога</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Пройти предоперационную диагностику (биометрия, осмотр глазного дна, при необходимости ОКТ)</div>
+        <div class="prep-note">Обычно занимает 1–2 часа. Уточните заранее, нужно ли отменять капли перед обследованием.</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Получить заключение и согласовать дату операции</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Если операция по НСЗУ — получить электронное направление у районного офтальмолога</div></div>
+      </div>
+    </div>
+
+    <div class="prep-section">
+      <div class="prep-section-title">Шаг 2 — Сдать анализы</div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Общий анализ крови и мочи</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Коагулограмма (свёртываемость крови)</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">ЭКГ и разрешение от терапевта или кардиолога</div>
+        <div class="prep-note">Обязательно, если есть сердечно-сосудистые заболевания или давление.</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Уточнить в клинике — нужны ли дополнительные анализы в вашем случае</div>
+        <div class="prep-note">Список анализов может отличаться в разных клиниках.</div></div>
+      </div>
+    </div>
+
+    <div class="prep-section">
+      <div class="prep-section-title">Шаг 3 — За несколько дней до операции</div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Сообщить врачу обо всех лекарствах, которые принимаете постоянно</div>
+        <div class="prep-note">Особенно важны: разжижители крови (аспирин, варфарин), антигипертензивные, диабетические препараты.</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Уточнить: нужно ли отменять какие-то лекарства перед операцией и за сколько дней</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Купить заранее назначенные глазные капли (клиника выдаст список)</div>
+        <div class="prep-note">Обычно: антибиотик + противовоспалительное. Иногда начинают капать уже за 1–2 дня до операции.</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Договориться, кто отвезёт домой после операции</div>
+        <div class="prep-note">Самостоятельно после операции ехать нельзя — зрение временно нечёткое, глаз под повязкой.</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Подготовить дома удобное место для отдыха с хорошим освещением</div></div>
+      </div>
+    </div>
+
+    <div class="prep-section">
+      <div class="prep-section-title">Шаг 4 — День операции</div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Не есть за 4 часа до операции (уточните время в клинике)</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Не наносить макияж на лицо и вокруг глаз</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Надеть удобную одежду, которую легко снять через голову</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Взять с собой: паспорт, медицинскую карту или выписки, направление (если НСЗУ), список постоянных лекарств, солнцезащитные очки</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Принять обычные утренние лекарства (если врач не сказал иначе)</div></div>
+      </div>
+    </div>
+
+    <div class="prep-section">
+      <div class="prep-section-title">Подготовить дома заранее</div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Поставить капли в холодильник (или уточнить условия хранения на упаковке)</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Приготовить еду на первые 1–2 дня — чтобы не напрягаться после операции</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Убрать с пола предметы, о которые можно споткнуться — первое время зрение нечёткое</div></div>
+      </div>
+      <div class="prep-item" onclick="togglePrep(this)">
+        <div class="prep-check"></div>
+        <div><div class="prep-text">Записать телефон клиники на видном месте — на случай тревожных симптомов</div>
+        <div class="prep-note">Тревожные симптомы: резкая боль, резкое ухудшение зрения, сильное покраснение — звонить сразу.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МЕТОДЫ -->
+  <div id="methods" class="panel">
+    <h2>Методы лечения катаракты</h2>
+    <div class="card">
+      <div class="card-title">Ультразвуковая факоэмульсификация (ФЭК)</div>
+      <div class="badge badge-tip">Золотой стандарт 2026 года</div>
+      <p>Основной метод. Хрусталик разрушается ультразвуком и удаляется через микроразрез 1,8–2,2 мм — без швов. Операция под местными каплями, 5–15 минут, амбулаторно. Домой — в тот же день.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Фемто-катаракта (лазерный этап)</div>
+      <p>Робот-лазер делает идеальный разрез капсулы и предварительно дробит хрусталик — снижает нагрузку ультразвука на роговицу.</p>
+      <div class="row"><span class="label">Доплата за лазерный этап</span><span class="val">+5 000 – 18 000 грн</span></div>
+      <div class="addr">Доступно в: Новий Зір, Эксимер, Британский центр, Айлаз</div>
+    </div>
+    <div class="card">
+      <div class="card-title">YAG-лазерная дисцизия</div>
+      <p>При вторичной катаракте — когда после основной операции мутнеет капсула. Амбулаторно, без разрезов.</p>
+      <div class="row"><span class="label">Стоимость в Киеве</span><span class="val">5 500 – 7 000 грн</span></div>
+    </div>
+    <hr class="sep">
+    <h3>Типы линз (ИОЛ)</h3>
+    <div class="card">
+      <div class="card-title">Монофокальная</div>
+      <p>Хорошее зрение вдаль. Для чтения — очки. Входит в бесплатный пакет НСЗУ.</p>
+      <div class="row"><span class="label">Цена в частных клиниках</span><span class="val">14 000 – 35 000 грн</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">EDOF / Мультифокальная / Трифокальная</div>
+      <p>Зрение на всех расстояниях без очков.</p>
+      <div class="row"><span class="label">Цена</span><span class="val">60 000 – 113 000 грн</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Торическая (при астигматизме)</div>
+      <p>Если есть астигматизм роговицы — нужна торическая линза. На 30–50% дороже обычной.</p>
+      <div class="row"><span class="label">Цена</span><span class="val">32 000 – 56 000 грн</span></div>
+    </div>
+  </div>
+
+  <!-- ВСЕ КЛИНИКИ -->
+  <div id="private" class="panel">
+    <h2>Частные клиники Киева</h2>
+    <p style="font-size:14px;color:var(--color-text-secondary);">Цены — за один глаз, с базовой линзой.</p>
+    <div class="card">
+      <div class="card-title">Британский офтальмологический центр</div>
+      <div class="price-big">от 13 100 грн</div>
+      <div class="addr">ул. Крутой спуск, 3а (Бессарабка)</div>
+      <div class="tel">0 800 507 077 · (044) 230-70-70</div>
+      <hr class="sep">
+      <p>Максимальный выбор ИОЛ (США, Франция, Швейцария). Фемтокатаракта. Послеоперационное сопровождение включено.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">OCHI CLINIC</div>
+      <div class="price-big">от 13 700 грн</div>
+      <div class="addr">ул. Митрополита Липковского, 16В (м. Вокзальная)</div>
+      <div class="tel">0 800 333 707 (бесплатно)</div>
+      <hr class="sep">
+      <p>Хирург — д.м.н. Жмурик Д.В. Система Stellaris Elite. Консультация — 800 грн. Пн–Пт 8:30–19:00, Сб–Вс 8:30–17:00.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Центр Ока</div>
+      <div class="price-big">от 14 000 грн</div>
+      <div class="addr">ул. Коперника, 12Д (правый берег) · ул. Закревского, 22 (Троещина)</div>
+      <div class="tel">+380 67 217 4444</div>
+      <hr class="sep">
+      <p>Лидер по мультифокальным линзам. Рассрочка. Льготная диагностика для пенсионеров — 800 грн.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Новий Зір</div>
+      <div class="price-big">от 16 500 грн</div>
+      <div class="addr">ул. Глубочицкая, 17 (хирургический центр)</div>
+      <div class="tel">(044) 230-80-80</div>
+      <hr class="sep">
+      <p>Фемтосекундный лазер. Масштабные акции и скидки. Сеть филиалов по Киеву.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Визиум (Visium)</div>
+      <div class="price-big">от 16 500 грн</div>
+      <div class="addr">Оболонь: пр-т Ивасюка, 55 · Троещина: пр-т Червоной Калины, 10 · Позняки: ул. Ахматовой, 31 · Голосеево: ул. Здановской, 58 · Дарница: ул. Строителей, 43/12 · Центр: ул. Антоновича, 131</div>
+      <div class="tel">(096) 388-18-99 · (044) 222-80-71</div>
+      <hr class="sep">
+      <p>Самая широкая сеть — удобно для пожилых пациентов в любом районе.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Эксимер</div>
+      <div class="price-big">от 16 950 грн (акция)</div>
+      <div class="addr">ул. Деловая, 5-Б (м. Олимпийская)</div>
+      <div class="tel">(044) 238-68-00</div>
+      <hr class="sep">
+      <p>26 лет на рынке. Хирург — главврач Прожога С.А. Фемтосекундные технологии.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Айлаз (AILAS)</div>
+      <div class="price-big">от 18 100 грн (для пенсионеров)</div>
+      <div class="addr">пр-т Степана Бандеры, 17/1</div>
+      <hr class="sep">
+      <p>Пакет «всё включено»: анестезия, медикаменты и наблюдение врача на 1 месяц. Скидка 15% для участников боевых действий.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Visiobud (Визиобуд)</div>
+      <div class="price-big">от 19 500 грн</div>
+      <div class="addr">пр-т Валерия Лобановского, 17</div>
+      <hr class="sep">
+      <p>Хирург — к.м.н. Мельник В.А. Персонализированный подход. Консультация у д-ра Мельника — 3 550 грн.</p>
+    </div>
+  </div>
+
+  <!-- БЕСПЛАТНО -->
+  <div id="free" class="panel">
+    <h2>Бесплатные операции</h2>
+    <div class="badge badge-free">Программа медицинских гарантий НСЗУ</div>
+    <div class="info-box">Государство компенсирует больнице более 28 000 грн за каждую операцию. Пациент с направлением получает операцию и стандартную линзу <strong>бесплатно</strong>.</div>
+    <h3>Как получить направление</h3>
+    <div class="step"><div class="step-num">1</div><p>Обратитесь к офтальмологу районного консультативно-диагностического центра.</p></div>
+    <div class="step"><div class="step-num">2</div><p>Получите заключение о необходимости замены хрусталика и электронное направление.</p></div>
+    <div class="step"><div class="step-num">3</div><p>Запишитесь в одну из клиник-участниц программы.</p></div>
+    <p style="font-size:14px;color:var(--color-text-secondary);">Приоритет: пенсионеры, инвалиды, участники боевых действий.</p>
+    <hr class="sep">
+    <h3>Муниципальные клиники Киева</h3>
+    <div class="card"><div class="card-title">КГКБ №1</div><div class="addr">ул. Харьковское шоссе, 121</div><div class="tel">(044) 563-04-74</div></div>
+    <div class="card"><div class="card-title">КГКБ №3</div><div class="addr">ул. Петра Запорожца, 26</div><div class="tel">(044) 540-96-90</div></div>
+    <div class="card"><div class="card-title">КГКБ №8</div><div class="addr">ул. Юрия Кондратюка, 8</div><div class="tel">(044) 502-37-51</div></div>
+    <div class="card"><div class="card-title">КГКБ №9</div><div class="addr">ул. Рижская, 1</div><div class="tel">(044) 467-07-69</div></div>
+    <div class="card"><div class="card-title">Центр микрохирургии глаза</div><div class="addr">пр-т Любомира Гузара, 3</div><div class="tel">(044) 408-28-33</div></div>
+    <div class="card"><div class="card-title">Больница Св. Михаила (Александровская)</div><div class="addr">ул. Шелковичная, 39/1</div><div class="tel">(044) 255-14-75</div></div>
+    <div class="card"><div class="card-title">Киевская областная клиническая больница</div><div class="addr">пер. Несторовский, 13/19</div><div class="tel">(044) 237-02-86</div></div>
+    <hr class="sep">
+    <h3>Киевская область</h3>
+    <div class="card"><div class="card-title">Бровары — Броварская многопрофильная больница</div><div class="addr">ул. Шевченко, 14</div><div class="tel">(04594) 4-41-51</div></div>
+    <div class="card"><div class="card-title">Белая Церковь — Горбольница №1</div><div class="addr">ул. Я. Мудрого, 49</div><div class="tel">(04563) 5-16-14</div></div>
+    <div class="card"><div class="card-title">Белая Церковь — Центральная районная больница</div><div class="addr">ул. Тимирязева, 6</div><div class="tel">(0456) 30-15-03</div></div>
+    <div class="card"><div class="card-title">Центр А. Соввы (партнёр НСЗУ)</div><div class="addr">Бесплатные операции по направлению</div><div class="tel">0 800 331 331</div></div>
+  </div>
+
+  <!-- ЦЕНЫ -->
+  <div id="cost" class="panel">
+    <h2>Из чего складывается стоимость</h2>
+    <h3>Диагностика перед операцией</h3>
+    <div class="card">
+      <div class="row"><span class="label">Базовое обследование зрения</span><span class="val">800 – 1 300 грн</span></div>
+      <div class="row"><span class="label">Биометрия (расчёт линзы)</span><span class="val">1 000 грн</span></div>
+      <div class="row"><span class="label">Расчёт для премиум-линзы</span><span class="val">2 000 грн</span></div>
+      <div class="row"><span class="label">ОКТ (томография сетчатки)</span><span class="val">1 300 – 1 500 грн</span></div>
+      <div class="addr" style="margin-top:8px;">Льготная диагностика для пенсионеров: Центр Ока — 800 грн</div>
+    </div>
+    <h3>Операция</h3>
+    <div class="card">
+      <div class="row"><span class="label">Бесплатно (НСЗУ + монофокальная линза)</span><span class="val price-big">0 грн</span></div>
+      <div class="row"><span class="label">Базовый пакет в частной клинике</span><span class="val">13 000 – 17 000 грн</span></div>
+      <div class="row"><span class="label">Доплата за фемтолазер</span><span class="val">+5 000 – 18 000 грн</span></div>
+    </div>
+    <h3>Линзы — главная статья расходов</h3>
+    <div class="card">
+      <div class="row"><span class="label">Монофокальная (Llasy60, Испания)</span><span class="val">14 000 – 16 000 грн</span></div>
+      <div class="row"><span class="label">Монофокальная (AcrySof, Alcon США)</span><span class="val">22 000 – 35 000 грн</span></div>
+      <div class="row"><span class="label">Tecnis Eyhance (расшир. фокус)</span><span class="val">40 000 – 49 000 грн</span></div>
+      <div class="row"><span class="label">AcrySof IQ Vivity (EDOF)</span><span class="val">70 000 – 82 000 грн</span></div>
+      <div class="row"><span class="label">Tecnis Synergy (EDOF + мульти)</span><span class="val">до 85 000 грн</span></div>
+      <div class="row"><span class="label">PureSee J&J (новейшая EDOF)</span><span class="val">79 000 – 114 000 грн</span></div>
+    </div>
+    <h3>Возможные доп. расходы</h3>
+    <div class="card">
+      <div class="row"><span class="label">Анестезиолог + мониторинг</span><span class="val">3 000 – 5 500 грн</span></div>
+      <div class="row"><span class="label">Осложнённый случай</span><span class="val">+6 800 – 10 200 грн</span></div>
+      <div class="addr" style="margin-top:8px;">В «Айлаз» анестезия, медикаменты и наблюдение включены в базовую цену.</div>
+    </div>
+  </div>
+
+  <!-- ВОССТАНОВЛЕНИЕ -->
+  <div id="rehab" class="panel">
+    <h2>Восстановление после операции</h2>
+    <div class="info-box">Зрение улучшается уже через несколько часов. Большинство пациентов возвращаются домой в день операции.</div>
+    <div class="card">
+      <div class="card-title">День операции</div>
+      <p>Хирург накладывает защитную повязку или прозрачный щиток. Возможен дискомфорт и лёгкое жжение — это норма.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Первые 7 дней</div>
+      <ul>
+        <li>Глазные капли — противовоспалительные и антибактериальные, 4 раза в день</li>
+        <li>Не поднимать тяжести более 5 кг</li>
+        <li>Не посещать бассейн, сауну, баню</li>
+        <li>Спать на стороне, противоположной оперированному глазу</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Первый месяц</div>
+      <p>Зрение постепенно стабилизируется, микроразрез затягивается сам. Контрольные осмотры — обычно бесплатно в клинике, где проведена операция.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Вторичная катаракта</div>
+      <p>У части пациентов через несколько месяцев или лет мутнеет капсула хрусталика. Лечится YAG-лазером за один визит — без разрезов.</p>
+      <div class="row"><span class="label">Стоимость</span><span class="val">5 500 – 7 000 грн</span></div>
+    </div>
+  </div>
+
+  <!-- ВОПРОСЫ ВРАЧУ -->
+  <div id="questions" class="panel">
+    <h2>Вопросы врачу</h2>
+    <p style="font-size:15px;color:var(--color-text-secondary);margin-bottom:1rem;">Отмечайте вопросы по мере разговора.</p>
+    <div id="q-counter" class="q-counter"></div>
+    <button class="reset-btn" onclick="resetQ()">Сбросить отметки</button>
+    <div class="q-section">
+      <div class="q-section-title">О диагнозе</div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">На какой стадии катаракта — нужна ли операция сейчас или можно подождать?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Есть ли сопутствующие проблемы — астигматизм, глаукома, изменения сетчатки?</div><div class="q-note">От этого зависит выбор линзы и риски операции.</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Нужно ли оперировать оба глаза? Если да — с каким интервалом?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Есть ли риски, связанные с общим состоянием здоровья (давление, диабет, лекарства)?</div></div></div>
+    </div>
+    <div class="q-section">
+      <div class="q-section-title">О линзе</div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Какую линзу вы рекомендуете именно мне — и почему?</div><div class="q-note">Попросите объяснить разницу между монофокальной и мультифокальной применительно к вашей ситуации.</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Буду ли я читать без очков после операции?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Нужна ли мне торическая линза из-за астигматизма?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Какие визуальные эффекты возможны — блики, ореолы вокруг источников света?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Что входит в названную цену — линза, анестезия, капли, осмотры?</div><div class="q-note">Уточните, чтобы не получить сюрприз в счёте.</div></div></div>
+    </div>
+    <div class="q-section">
+      <div class="q-section-title">Об операции и хирурге</div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Кто именно будет проводить операцию? Какой у него опыт с этим типом линзы?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Нужен ли мне лазерный этап (фемтокатаракта) или достаточно ультразвука?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Какие осложнения возможны в моём случае и как вы с ними справляетесь?</div></div></div>
+    </div>
+    <div class="q-section">
+      <div class="q-section-title">После операции</div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Какие капли и как долго капать? Можете записать схему?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Когда смогу нормально читать и смотреть телевизор?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Когда следующий осмотр — и он платный или включён в стоимость?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">По каким симптомам нужно срочно звонить в клинику?</div><div class="q-note">Тревожные признаки: резкая боль, резкое ухудшение зрения, сильное покраснение.</div></div></div>
+    </div>
+    <div class="q-section">
+      <div class="q-section-title">Если рассматриваете бесплатную операцию</div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Как получить направление по программе НСЗУ?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Какая именно линза ставится бесплатно — можно ли доплатить за лучшую?</div></div></div>
+      <div class="q-item" onclick="toggleQ(this)"><div class="q-check"></div><div><div class="q-text">Какова очередь на операцию и примерные сроки ожидания?</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var answers = {};
+
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'questions') updateQCounter();
+  if (id === 'prep') updatePrepCounter();
+}
+
+function pick(key, val, btn) {
+  answers[key] = val;
+  var group = btn.closest('.opt-grid');
+  group.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (key === 'budget') {
+    if (val === 'free') { showResult(); return; }
+    document.getElementById('w2').style.display = 'block';
+  }
+  if (key === 'glasses') {
+    if (answers.budget === 'low') { showResult(); return; }
+    document.getElementById('w3').style.display = 'block';
+  }
+  if (key === 'side') showResult();
+}
+
+function showResult() {
+  var b = answers.budget, g = answers.glasses, s = answers.side;
+  var title, why, also;
+
+  if (b === 'free') {
+    title = 'Бесплатная операция по программе НСЗУ';
+    why = 'Вам покроют операцию и стандартную монофокальную линзу полностью бесплатно. Сначала нужно получить направление у районного офтальмолога, затем выбрать подходящую больницу из списка участников программы. Из частных клиник — Центр А. Соввы (0 800 331 331) также работает как партнёр НСЗУ.';
+    also = 'Перейдите во вкладку «Бесплатно» — там полный список больниц с адресами и телефонами.';
+  } else if (b === 'low') {
+    if (s === 'left') {
+      title = 'Центр Ока (Троещина) или Визиум';
+      why = 'Центр Ока на ул. Закревского, 22 удобен для левого берега — льготная диагностика для пенсионеров 800 грн, рассрочка, хорошая репутация по базовым операциям. Визиум — самая широкая сеть, есть филиал прямо на Троещине (пр-т Червоной Калины, 10) и на Позняках.';
+      also = 'Также рассмотрите КГКБ №9 (ул. Рижская, 1) — бесплатно по НСЗУ, левый берег.';
+    } else {
+      title = 'Британский центр или OCHI CLINIC';
+      why = 'Британский центр (ул. Крутой спуск, 3а) и OCHI CLINIC (м. Вокзальная) — самые доступные частные клиники Киева с хорошей репутацией, от 13 000–13 700 грн. В OCHI — современная система Stellaris Elite, хирург д.м.н. Жмурик Д.В.';
+      also = 'Если хотите сэкономить ещё — рассмотрите бесплатную операцию по НСЗУ.';
+    }
+  } else if (b === 'mid') {
+    if (g === 'yes') {
+      title = 'Центр Ока или Эксимер';
+      why = 'Центр Ока — лидер по мультифокальным линзам в Киеве, около 30% операций — линзы без очков. Эксимер (ул. Деловая, 5-Б) — 26 лет опыта, умеет работать с EDOF-линзами в среднем ценовом диапазоне. Оба центра предложат хороший вариант на 20 000–50 000 грн.';
+      also = 'На консультации обязательно спросите про торическую линзу — если есть астигматизм, без неё не обойтись.';
+    } else {
+      if (s === 'left') {
+        title = 'Центр Ока (Троещина) или Визиум';
+        why = 'Центр Ока на Закревского, 22 — оптимальный выбор для левого берега в этом бюджете: честные цены, рассрочка, хорошая статистика результатов. Визиум охватывает Троещину, Позняки и Дарницу.';
+        also = 'Очки вас не беспокоят, поэтому монофокальной линзы будет вполне достаточно.';
+      } else {
+        title = 'Новий Зір или Эксимер';
+        why = 'Новий Зір (ул. Глубочицкая, 17) — хирургический центр с фемтолазером и акциями, от 16 500 грн. Эксимер — старейшая клиника, надёжный стандарт. Оба на правом берегу, хорошая доступность.';
+        also = 'Позвоните в обе клиники и уточните текущие акции — цены могут быть ниже указанных.';
+      }
+    }
+  } else {
+    if (g === 'yes' || g === 'dk') {
+      title = 'Айлаз, Эксимер или Центр Ока';
+      why = 'В этом бюджете доступны лучшие мультифокальные и EDOF-линзы (Tecnis Synergy, PureSee, AcrySof IQ Vivity). Айлаз — полный пакет «всё включено» на месяц, линзы Carl Zeiss и J&J. Эксимер — трифокальные линзы PanOptix от 65 500 грн. Центр Ока — наибольший опыт именно с мультифокальными имплантациями.';
+      also = 'Обязательно проверьте наличие астигматизма — возможно, нужна торическая версия выбранной линзы.';
+    } else {
+      title = 'Айлаз или Британский центр';
+      why = 'Если очки не важны, в этом бюджете можно выбрать клинику по сервису и надёжности. Айлаз даёт полный пакет сопровождения на месяц. Британский центр — широчайший выбор линз и международные стандарты.';
+      also = 'Возможно, есть смысл рассмотреть более доступные клиники и сэкономить — монофокальная линза отличного качества стоит значительно меньше.';
+    }
+  }
+
+  var html = '<div class="result-card">' +
+    '<div class="result-label">Рекомендация</div>' +
+    '<div class="result-title">' + title + '</div>' +
+    '<div class="result-why">' + why + '</div>' +
+    '<div class="result-also">' + also + '</div>' +
+    '<button class="restart-btn" onclick="restart()">Ответить заново</button>' +
+    '</div>';
+  var r = document.getElementById('result');
+  r.innerHTML = html;
+  r.style.display = 'block';
+}
+
+function restart() {
+  answers = {};
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('w2').style.display = 'none';
+  document.getElementById('w3').style.display = 'none';
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+}
+
+function toggleQ(el) {
+  el.classList.toggle('done');
+  el.querySelector('.q-check').classList.toggle('done');
+  updateQCounter();
+}
+function updateQCounter() {
+  var total = document.querySelectorAll('.q-item').length;
+  var done = document.querySelectorAll('.q-item.done').length;
+  document.getElementById('q-counter').textContent = done === 0
+    ? 'Нажмите на вопрос, чтобы отметить как заданный'
+    : 'Задано: ' + done + ' из ' + total;
+}
+function resetQ() {
+  document.querySelectorAll('.q-item').forEach(el => {
+    el.classList.remove('done');
+    el.querySelector('.q-check').classList.remove('done');
+  });
+  updateQCounter();
+}
+
+function togglePrep(el) {
+  el.classList.toggle('done');
+  el.querySelector('.prep-check').classList.toggle('done');
+  updatePrepCounter();
+}
+function updatePrepCounter() {
+  var total = document.querySelectorAll('.prep-item').length;
+  var done = document.querySelectorAll('.prep-item.done').length;
+  document.getElementById('prep-counter').textContent = done === 0
+    ? 'Нажмите на пункт, чтобы отметить как выполненный'
+    : 'Выполнено: ' + done + ' из ' + total;
+}
+function resetPrep() {
+  document.querySelectorAll('.prep-item').forEach(el => {
+    el.classList.remove('done');
+    el.querySelector('.prep-check').classList.remove('done');
+  });
+  updatePrepCounter();
+}
+
+updateQCounter();
+updatePrepCounter();
+</script>
